@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil - Yu-Gi-Oh! Templo de Duelo</title>
+    <style>
+        @font-face {
+            font-family: 'YuGiOhFont';
+            src: url('./fuentes/Matrix-Bold.woff2') format('woff2');
+            font-weight: bold;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --bg-principal: #8D3824;
+            --bg-header: rgba(60, 20, 10, 0.95);
+            --bg-tarjeta: #3c140a;
+            --color-dorado: #f3c653;
+            --color-texto-suave: #e0d0b0;
+            --color-blanco: #ffffff;
+            --fuente-principal: 'YuGiOhFont', Arial, sans-serif;
+            --sombra-texto: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-principal);
+            color: var(--color-dorado);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: var(--fuente-principal);
+        }
+
+        header {
+            width: 100%;
+            background-color: var(--bg-header);
+            padding: 12px 30px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 2px solid var(--bg-tarjeta);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-nav { height: 45px; width: auto; }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+        }
+
+        nav a {
+            color: var(--color-dorado);
+            text-decoration: none;
+            font-weight: bold;
+            text-shadow: var(--sombra-texto);
+            transition: color 0.2s ease;
+        }
+
+        nav a.active, nav a:hover {
+            color: var(--color-blanco);
+            text-decoration: underline;
+        }
+
+        .perfil-header-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--color-blanco);
+            text-decoration: none;
+            font-weight: bold;
+            background-color: #5a2412;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--color-dorado);
+        }
+
+        .perfil-header-badge img {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        main {
+            width: 100%;
+            max-width: 520px;
+            padding: 35px 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .tarjeta-form {
+            background-color: var(--bg-tarjeta);
+            border: 3px solid #200803;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .tarjeta-form h1 {
+            text-align: center;
+            font-size: 1.7rem;
+            letter-spacing: 1px;
+            color: var(--color-dorado);
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .campo label {
+            font-size: 0.95rem;
+            color: var(--color-texto-suave);
+        }
+
+        .campo input[type="text"],
+        .campo input[type="email"],
+        .campo input[type="password"] {
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 2px solid #5a2412;
+            background-color: #240b05;
+            color: var(--color-blanco);
+            font-family: Arial, sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .campo input:focus {
+            border-color: var(--color-dorado);
+        }
+
+        .preview-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-avatar {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--color-dorado);
+            background-color: #240b05;
+        }
+
+        .btn-dorado {
+            background-color: #5a2412;
+            color: var(--color-dorado);
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 2px solid var(--color-dorado);
+            font-family: var(--fuente-principal);
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-dorado:hover {
+            background-color: #702e17;
+            color: var(--color-blanco);
+            transform: scale(1.02);
+        }
+
+        .btn-secundario {
+            background-color: transparent;
+            color: var(--color-texto-suave);
+            border: 1px solid var(--color-texto-suave);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-family: var(--fuente-principal);
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .btn-secundario:hover {
+            color: var(--color-blanco);
+            border-color: var(--color-blanco);
+        }
+
+        .mensaje-estado {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #90ee90;
+            min-height: 20px;
+        }
+
+        footer {
+            width: 100%;
+            padding: 15px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--color-dorado);
+            background-color: var(--bg-header);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html"><img src="./imagenes/logo.png" alt="Yu-Gi-Oh!" class="logo-nav"></a>
+        <nav id="nav-principal">
+            <a href="cartas.html">CARTAS</a>
+            <a href="duelos.html">DUELOS</a>
+            <a href="sucursal.html">SUCURSAL</a>
+            <a href="registro.html" id="enlace-perfil" class="active">Registrarse / Iniciar sesion</a>
+        </nav>
+    </header>
+
+    <main>
+        <form id="form-perfil" class="tarjeta-form">
+            <h1>Crear Perfil de Duelista</h1>
+
+            <div class="preview-box">
+                <img id="preview-img" src="./imagenes/logo.png" alt="Vista previa de perfil" class="preview-avatar">
+                <input type="file" id="input-foto" accept="image/*">
+            </div>
+
+            <div class="campo">
+                <label for="usuario">Nombre de usuario</label>
+                <input type="text" id="usuario" required placeholder="Ej. YugiMoto_99">
+            </div>
+
+            <div class="campo">
+                <label for="correo">Correo electronico</label>
+                <input type="email" id="correo" required placeholder="duelista@ejemplo.com">
+            </div>
+
+            <div class="campo">
+                <label for="contrasena">Contraseña</label>
+                <input type="password" id="contrasena" required minlength="4" placeholder="••••••••">
+            </div>
+
+            <button type="submit" class="btn-dorado">Guardar Perfil</button>
+            <button type="button" id="btn-cerrar-sesion" class="btn-secundario" style="display: none;">Borrar perfil / Cerrar sesion</button>
+            <p id="mensaje-estado" class="mensaje-estado"></p>
+        </form>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Yu-Gi-Oh! Templo de Duelo. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        const CLAVE_PERFIL = 'temploDueloPerfil';
+        const inputFoto = document.getElementById('input-foto');
+        const previewImg = document.getElementById('preview-img');
+        const formPerfil = document.getElementById('form-perfil');
+        const btnCerrarSesion = document.getElementById('btn-cerrar-sesion');
+        const mensajeEstado = document.getElementById('mensaje-estado');
+
+        let fotoBase64Actual = './imagenes/logo.png';
+
+        inputFoto.addEventListener('change', (e) => {
+            const archivo = e.target.files[0];
+            if (!archivo) return;
+
+            if (archivo.size > 1.5 * 1024 * 1024) {
+                mensajeEstado.style.color = '#ff8080';
+                mensajeEstado.textContent = 'Elige una imagen menor a 1.5 MB.';
+                return;
+            }
+
+            const lector = new FileReader();
+            lector.onload = () => {
+                fotoBase64Actual = lector.result;
+                previewImg.src = fotoBase64Actual;
+                mensajeEstado.textContent = '';
+            };
+            lector.readAsDataURL(archivo);
+        });
+
+        function actualizarHeaderConPerfil() {
+            const guardado = localStorage.getItem(CLAVE_PERFIL);
+            const enlacePerfil = document.getElementById('enlace-perfil');
+            if (!guardado || !enlacePerfil) return;
+
+            const datos = JSON.parse(guardado);
+            const badge = document.createElement('a');
+            badge.href = 'registro.html';
+            badge.id = 'enlace-perfil';
+            badge.className = 'perfil-header-badge active';
+            badge.innerHTML = `
+                <img src="${datos.foto}" alt="${datos.usuario}">
+                <span>${datos.usuario}</span>
+            `;
+            enlacePerfil.replaceWith(badge);
+        }
+
+        function cargarDatosEnFormulario() {
+            const guardado = localStorage.getItem(CLAVE_PERFIL);
+            if (!guardado) return;
+
+            const datos = JSON.parse(guardado);
+            document.getElementById('usuario').value = datos.usuario || '';
+            document.getElementById('correo').value = datos.correo || '';
+            document.getElementById('contrasena').value = datos.contrasena || '';
+            if (datos.foto) {
+                fotoBase64Actual = datos.foto;
+                previewImg.src = datos.foto;
+            }
+            btnCerrarSesion.style.display = 'inline-block';
+        }
+
+        formPerfil.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const perfil = {
+                usuario: document.getElementById('usuario').value.trim(),
+                correo: document.getElementById('correo').value.trim(),
+                contrasena: document.getElementById('contrasena').value,
+                foto: fotoBase64Actual
+            };
+
+            localStorage.setItem(CLAVE_PERFIL, JSON.stringify(perfil));
+            mensajeEstado.style.color = '#90ee90';
+            mensajeEstado.textContent = 'Perfil guardado exitosamente.';
+            btnCerrarSesion.style.display = 'inline-block';
+            actualizarHeaderConPerfil();
+        });
+
+        btnCerrarSesion.addEventListener('click', () => {
+            localStorage.removeItem(CLAVE_PERFIL);
+            formPerfil.reset();
+            fotoBase64Actual = './imagenes/logo.png';
+            previewImg.src = fotoBase64Actual;
+            btnCerrarSesion.style.display = 'none';
+            location.reload();
+        });
+
+        cargarDatosEnFormulario();
+        actualizarHeaderConPerfil();
+    </script>
+</body>
+</html>
