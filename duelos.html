@@ -159,6 +159,13 @@
             pointer-events: none;
         }
 
+        .paginacion-controles {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
         .duelos-main__btn-siguiente {
             background-color: var(--bg-tarjeta);
             color: var(--color-dorado);
@@ -166,11 +173,11 @@
             text-decoration: none;
             font-weight: bold;
             border: 2px solid #5a2412;
-            margin-top: 30px;
             text-transform: uppercase;
             box-shadow: 0 4px 8px rgba(0,0,0,0.4);
             cursor: pointer;
             font-family: var(--fuente-principal);
+            transition: all 0.2s ease;
         }
 
         .duelos-main__btn-siguiente:hover {
@@ -211,7 +218,11 @@
 
     <main class="duelos-main">
         <div class="duelos-main__grid" id="grid-duelos"></div>
-        <button id="btn-siguiente" class="duelos-main__btn-siguiente">SIGUIENTE &gt;</button>
+        
+        <div class="paginacion-controles">
+            <button id="btn-atras" class="duelos-main__btn-siguiente" style="display: none;">&lt; ATRÁS</button>
+            <button id="btn-siguiente" class="duelos-main__btn-siguiente">SIGUIENTE &gt;</button>
+        </div>
     </main>
 
     <footer class="duelos-footer">
@@ -221,20 +232,22 @@
     <script>
         const paginasDuelos = [
             [
-                { nombre: "MasterMiguel67", espacios: "1/2", avatar: "MasterMiguel67.jpg", link: "mantenimiento.html", activo: true },
-                { nombre: "MyDarlingKano", espacios: "2/2", avatar: "MyDarlingKano.png", link: "#", activo: false }
+                { nombre: "MasterMiguel67", espacios: "1/2", avatar: "./imagenes/MasterMiguel67.png", link: "mantenimiento.html", activo: true },
+                { nombre: "MyDarlingKano", espacios: "2/2", avatar: "./imagenes/MyDarlingKano.png", link: "#", activo: false }
             ],
             [
-                { nombre: "CuervoNerd", espacios: "1/2", avatar: "CuervoNerd.jpg", link: "mantenimiento.html", activo: true },
-                { nombre: "FinnMaster", espacios: "1/2", avatar: "FinnMaster.jpg", link: "mantenimiento.html", activo: true }
+                { nombre: "CuervoNerd", espacios: "1/2", avatar: "./imagenes/CuervoNerd.png", link: "mantenimiento.html", activo: true },
+                { nombre: "FinnMaster", espacios: "1/2", avatar: "./imagenes/FinnMaster.png", link: "mantenimiento.html", activo: true }
             ],
             [
-                { nombre: "Veracru", espacios: "2/2", avatar: "Veracru.jpg", link: "#", activo: false },
-                { nombre: "MasterMiguel67", espacios: "1/2", avatar: "MasterMiguel67.jpg", link: "mantenimiento.html", activo: true }
+                { nombre: "Veracru", espacios: "2/2", avatar: "./imagenes/Veracru.png", link: "#", activo: false },
+                { nombre: "MasterMiguel67", espacios: "1/2", avatar: "./imagenes/MasterMiguel67.png", link: "mantenimiento.html", activo: true }
             ]
         ];
 
         let paginaActual = 0;
+        const btnAtras = document.getElementById('btn-atras');
+        const btnSiguiente = document.getElementById('btn-siguiente');
 
         function renderizarDuelos() {
             const grid = document.getElementById('grid-duelos');
@@ -253,10 +266,18 @@
                 `;
                 grid.appendChild(card);
             });
+
+            // Muestra el botón ATRÁS solo si no estamos en la primera página
+            btnAtras.style.display = paginaActual > 0 ? 'inline-block' : 'none';
         }
 
-        document.getElementById('btn-siguiente').addEventListener('click', () => {
+        btnSiguiente.addEventListener('click', () => {
             paginaActual = (paginaActual + 1) % paginasDuelos.length;
+            renderizarDuelos();
+        });
+
+        btnAtras.addEventListener('click', () => {
+            paginaActual = (paginaActual - 1 + paginasDuelos.length) % paginasDuelos.length;
             renderizarDuelos();
         });
 
