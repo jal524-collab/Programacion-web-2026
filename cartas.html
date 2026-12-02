@@ -125,6 +125,13 @@
         .card-title { font-size: 1.3rem; font-weight: bold; margin: 0 0 5px 0; color: var(--color-blanco); }
         .card-desc { flex: 2; padding-left: 15px; font-size: 0.95rem; line-height: 1.5; color: var(--color-texto-suave); }
 
+        .paginacion-controles {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: center;
+        }
+
         footer {
             width: 100%;
             padding: 15px;
@@ -152,10 +159,12 @@
             <input type="text" class="search-input" placeholder="🔍 BUSCAR CARTA">
         </div>
 
-        <!-- Contenedor dinámico de las 4 cartas por página -->
         <div class="card-list" id="lista-cartas"></div>
 
-        <button id="btn-siguiente-cartas" class="componente-boton" style="margin-top: 25px;">SIGUIENTE &gt;</button>
+        <div class="paginacion-controles">
+            <button id="btn-atras-cartas" class="componente-boton" style="display: none;">&lt; ATRÁS</button>
+            <button id="btn-siguiente-cartas" class="componente-boton">SIGUIENTE &gt;</button>
+        </div>
     </main>
 
     <footer>
@@ -163,9 +172,8 @@
     </footer>
 
     <script>
-        // Listado dividido en páginas de 4 cartas con las imágenes actualizadas
         const paginasCartas = [
-            // Página 1 (4 cartas)
+            // Página 1
             [
                 {
                     nombre: "Kuriboh",
@@ -195,7 +203,7 @@
                     atk: "2500",
                     def: "2100",
                     desc: "El lanzador de conjuros definitivo en cuanto a ataque y defensa se refiere.",
-                    imagen: "Mago_oscuro.png"
+                    imagen: "./imagenes/Mago_oscuro.png"
                 },
                 {
                     nombre: "Dragón Blanco de Ojos Azules",
@@ -205,10 +213,10 @@
                     atk: "3000",
                     def: "2500",
                     desc: "Un dragón legendario de destrucción. Potente de forma innata, muy pocos han visto esta criatura y han vivido para contarlo.",
-                    imagen: "Dragon_blanco_ojos_azules.png"
+                    imagen: "./imagenes/Dragon_blanco_ojos_azules.png"
                 }
             ],
-            // Página 2 (4 cartas adicionales)
+            // Página 2
             [
                 {
                     nombre: "Mago del Tiempo",
@@ -218,7 +226,7 @@
                     atk: "500",
                     def: "400",
                     desc: "Una vez por turno: puedes lanzar una moneda y elegir Cara o Cruz. Si aciertas, destruye todos los monstruos que controle tu adversario.",
-                    imagen: "Mago_tiempo.jpg"
+                    imagen: "./imagenes/Mago_tiempo.png"
                 },
                 {
                     nombre: "Cráneo Convocado",
@@ -228,7 +236,7 @@
                     atk: "2500",
                     def: "1200",
                     desc: "Un demonio con poderes oscuros para confundir al enemigo. Entre los monstruos de Tipo Demonio, este monstruo alardea de considerable fuerza.",
-                    imagen: "Craneo_suma.jpg"
+                    imagen: "./imagenes/Craneo_suma.png"
                 },
                 {
                     nombre: "Guerrero de Pizarra",
@@ -238,7 +246,7 @@
                     atk: "1900",
                     def: "400",
                     desc: "VOLTEO: Esta carta gana 500 ATK y DEF. Si esta carta es destruida en batalla: el monstruo que la destruyó pierde 500 ATK y DEF.",
-                    imagen: "Guerrero_de_pizarra.jpg"
+                    imagen: "./imagenes/Guerrero_de_pizarra.png"
                 },
                 {
                     nombre: "Dragón Negro de Ojos Rojos",
@@ -248,12 +256,14 @@
                     atk: "2400",
                     def: "2000",
                     desc: "Un dragón feroz con un ataque mortal. Posee un potencial oculto incalculable.",
-                    imagen: "Dragon_negro_ojos_rojos.jpg"
+                    imagen: "./imagenes/Dragon_negro_ojos_rojos.png"
                 }
             ]
         ];
 
         let paginaCartaActual = 0;
+        const btnAtrasCartas = document.getElementById('btn-atras-cartas');
+        const btnSiguienteCartas = document.getElementById('btn-siguiente-cartas');
 
         function renderizarCartas() {
             const contenedor = document.getElementById('lista-cartas');
@@ -277,15 +287,23 @@
                 `;
                 contenedor.appendChild(item);
             });
+
+            // Muestra el botón ATRÁS solo cuando pasas de la página 1
+            btnAtrasCartas.style.display = paginaCartaActual > 0 ? 'inline-block' : 'none';
         }
 
-        document.getElementById('btn-siguiente-cartas').addEventListener('click', () => {
+        btnSiguienteCartas.addEventListener('click', () => {
             paginaCartaActual = (paginaCartaActual + 1) % paginasCartas.length;
             renderizarCartas();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        // Renderizado inicial
+        btnAtrasCartas.addEventListener('click', () => {
+            paginaCartaActual = (paginaCartaActual - 1 + paginasCartas.length) % paginasCartas.length;
+            renderizarCartas();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
         renderizarCartas();
     </script>
 </body>
