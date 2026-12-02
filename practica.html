@@ -236,5 +236,53 @@
         <p>&copy; 2026 Yu-Gi-Oh! Templo de Duelo. Todos los derechos reservados.</p>
     </footer>
 
+
+    <style>
+    .nav-perfil-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--color-dorado);
+        text-decoration: none;
+        font-weight: bold;
+        background-color: #5a2412;
+        padding: 4px 12px;
+        border-radius: 20px;
+        border: 1px solid var(--color-dorado);
+        transition: all 0.2s ease;
+    }
+    .nav-perfil-badge:hover {
+        color: var(--color-blanco);
+        transform: scale(1.03);
+    }
+    .nav-perfil-badge img {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+</style>
+<script>
+    (function mostrarPerfilEnNav() {
+        const raw = localStorage.getItem('temploDueloPerfil');
+        if (!raw) return;
+
+        const perfil = JSON.parse(raw);
+        const enlaces = document.querySelectorAll('header nav a');
+        enlaces.forEach((enlace) => {
+            if (enlace.getAttribute('href') === 'registro.html') {
+                const badge = document.createElement('a');
+                badge.href = 'registro.html';
+                badge.className = 'nav-perfil-badge';
+                badge.innerHTML = `
+                    <img src="${perfil.foto}" alt="${perfil.usuario}">
+                    <span>${perfil.usuario}</span>
+                `;
+                enlace.replaceWith(badge);
+            }
+        });
+    })();
+</script>
+
 </body>
 </html>
