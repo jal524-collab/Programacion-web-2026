@@ -106,15 +106,18 @@
 
         main {
             width: 100%;
-            max-width: 520px;
+            max-width: 900px;
             padding: 35px 20px;
             flex-grow: 1;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            align-items: center;
+            gap: 30px;
         }
 
         .tarjeta-form {
+            width: 100%;
+            max-width: 520px;
             background-color: var(--bg-tarjeta);
             border: 3px solid #200803;
             border-radius: 20px;
@@ -220,6 +223,119 @@
             min-height: 20px;
         }
 
+        /* SECCIÓN DE DECK EN PERFIL */
+        .seccion-deck {
+            width: 100%;
+            background-color: var(--bg-tarjeta);
+            border: 3px solid #200803;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .deck-encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 2px solid #5a2412;
+            padding-bottom: 12px;
+        }
+
+        .deck-encabezado h2 {
+            font-size: 1.5rem;
+            color: var(--color-dorado);
+            letter-spacing: 1px;
+        }
+
+        .deck-contador {
+            font-size: 0.95rem;
+            color: var(--color-texto-suave);
+            background-color: #240b05;
+            padding: 5px 12px;
+            border-radius: 12px;
+            border: 1px solid #5a2412;
+        }
+
+        .deck-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .deck-carta-item {
+            background-color: #240b05;
+            border: 2px solid #5a2412;
+            border-radius: 14px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .deck-carta-img {
+            width: 90px;
+            height: auto;
+            border-radius: 4px;
+            object-fit: contain;
+        }
+
+        .deck-carta-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.9rem;
+        }
+
+        .deck-carta-titulo {
+            font-size: 1.15rem;
+            color: var(--color-blanco);
+            font-weight: bold;
+        }
+
+        .deck-carta-desc {
+            flex: 1.5;
+            font-size: 0.88rem;
+            color: var(--color-texto-suave);
+            line-height: 1.4;
+        }
+
+        .btn-quitar-deck {
+            background-color: #7a1c12;
+            color: var(--color-blanco);
+            border: 2px solid #ff9e80;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-family: var(--fuente-principal);
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .btn-quitar-deck:hover {
+            background-color: #9e2416;
+            transform: scale(1.06);
+        }
+
+        .deck-vacio {
+            text-align: center;
+            color: var(--color-texto-suave);
+            padding: 20px;
+            font-size: 1rem;
+        }
+
+        .deck-vacio a {
+            color: var(--color-dorado);
+            text-decoration: underline;
+        }
+
         footer {
             width: 100%;
             padding: 15px;
@@ -251,6 +367,10 @@
             }
             .site-nav.abierto {
                 display: flex;
+            }
+            .deck-carta-item {
+                flex-direction: column;
+                text-align: center;
             }
         }
     </style>
@@ -296,6 +416,14 @@
             <button type="button" id="btn-cerrar-sesion" class="btn-secundario" style="display: none;">Borrar perfil / Cerrar sesion</button>
             <p id="mensaje-estado" class="mensaje-estado"></p>
         </form>
+
+        <section class="seccion-deck" id="seccion-deck">
+            <div class="deck-encabezado">
+                <h2>Mi Deck</h2>
+                <span class="deck-contador" id="contador-deck">0 cartas</span>
+            </div>
+            <div class="deck-lista" id="lista-deck"></div>
+        </section>
     </main>
 
     <footer>
@@ -314,11 +442,14 @@
         }
 
         const CLAVE_PERFIL = 'temploDueloPerfil';
+        const CLAVE_DECK = 'temploDueloDeck';
         const inputFoto = document.getElementById('input-foto');
         const previewImg = document.getElementById('preview-img');
         const formPerfil = document.getElementById('form-perfil');
         const btnCerrarSesion = document.getElementById('btn-cerrar-sesion');
         const mensajeEstado = document.getElementById('mensaje-estado');
+        const listaDeck = document.getElementById('lista-deck');
+        const contadorDeck = document.getElementById('contador-deck');
 
         let fotoBase64Actual = './imagenes/logo.png';
 
@@ -352,4 +483,104 @@
             badge.id = 'enlace-perfil';
             badge.className = 'perfil-header-badge active';
             badge.innerHTML = `
-                <img src="${datos.foto}" alt="${datos.
+                <img src="${datos.foto}" alt="${datos.usuario}">
+                <span>${datos.usuario}</span>
+            `;
+            enlacePerfil.replaceWith(badge);
+        }
+
+        function cargarDatosEnFormulario() {
+            const guardado = localStorage.getItem(CLAVE_PERFIL);
+            if (!guardado) return;
+
+            const datos = JSON.parse(guardado);
+            document.getElementById('usuario').value = datos.usuario || '';
+            document.getElementById('correo').value = datos.correo || '';
+            document.getElementById('contrasena').value = datos.contrasena || '';
+            if (datos.foto) {
+                fotoBase64Actual = datos.foto;
+                previewImg.src = datos.foto;
+            }
+            btnCerrarSesion.style.display = 'inline-block';
+        }
+
+        function obtenerDeck() {
+            const raw = localStorage.getItem(CLAVE_DECK);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        window.quitarCartaDelDeck = function(nombreCarta) {
+            const deck = obtenerDeck().filter((carta) => carta.nombre !== nombreCarta);
+            localStorage.setItem(CLAVE_DECK, JSON.stringify(deck));
+            renderizarDeckPerfil();
+        };
+
+        function renderizarDeckPerfil() {
+            const deck = obtenerDeck();
+            contadorDeck.textContent = `${deck.length} ${deck.length === 1 ? 'carta' : 'cartas'}`;
+            listaDeck.innerHTML = '';
+
+            if (deck.length === 0) {
+                listaDeck.innerHTML = `
+                    <p class="deck-vacio">
+                        Tu deck está vacío. Ve a <a href="cartas.html">CARTAS</a> y presiona <strong>[+]</strong> para agregar cartas.
+                    </p>
+                `;
+                return;
+            }
+
+            deck.forEach((carta) => {
+                const item = document.createElement('div');
+                item.className = 'deck-carta-item';
+                item.innerHTML = `
+                    <img src="${carta.imagen}" alt="${carta.nombre}" class="deck-carta-img">
+                    <div class="deck-carta-info">
+                        <div class="deck-carta-titulo">${carta.nombre}</div>
+                        <div><strong>Tipo:</strong> ${carta.tipo} | <strong>Nivel:</strong> ${carta.nivel}</div>
+                        <div>${carta.detalles}</div>
+                        <div><strong>ATK:</strong> ${carta.atk} <strong>DEF:</strong> ${carta.def}</div>
+                    </div>
+                    <div class="deck-carta-desc">${carta.desc}</div>
+                    <button
+                        type="button"
+                        class="btn-quitar-deck"
+                        title="Quitar del deck"
+                        aria-label="Quitar ${carta.nombre} del deck"
+                        onclick="quitarCartaDelDeck('${carta.nombre.replace(/'/g, "\\'")}')"
+                    >[-]</button>
+                `;
+                listaDeck.appendChild(item);
+            });
+        }
+
+        formPerfil.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const perfil = {
+                usuario: document.getElementById('usuario').value.trim(),
+                correo: document.getElementById('correo').value.trim(),
+                contrasena: document.getElementById('contrasena').value,
+                foto: fotoBase64Actual
+            };
+
+            localStorage.setItem(CLAVE_PERFIL, JSON.stringify(perfil));
+            mensajeEstado.style.color = '#90ee90';
+            mensajeEstado.textContent = 'Perfil guardado exitosamente.';
+            btnCerrarSesion.style.display = 'inline-block';
+            actualizarHeaderConPerfil();
+        });
+
+        btnCerrarSesion.addEventListener('click', () => {
+            localStorage.removeItem(CLAVE_PERFIL);
+            formPerfil.reset();
+            fotoBase64Actual = './imagenes/logo.png';
+            previewImg.src = fotoBase64Actual;
+            btnCerrarSesion.style.display = 'none';
+            location.reload();
+        });
+
+        cargarDatosEnFormulario();
+        actualizarHeaderConPerfil();
+        renderizarDeckPerfil();
+    </script>
+</body>
+</html>
