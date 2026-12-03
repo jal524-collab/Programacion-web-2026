@@ -20,6 +20,7 @@
             --color-dorado: #f3c653;
             --color-texto-suave: #e0d0b0;
             --color-blanco: #ffffff;
+            --color-error: #ff4d4d;
             --fuente-principal: 'YuGiOhFont', Arial, sans-serif;
             --sombra-texto: 1px 1px 2px rgba(0,0,0,0.8);
         }
@@ -61,8 +62,8 @@
         .site-nav a {
             color: var(--color-dorado);
             text-decoration: none;
-            font-weight: bold;
             font-size: 1rem;
+            font-weight: bold;
             text-shadow: var(--sombra-texto);
             transition: color 0.2s ease;
         }
@@ -157,10 +158,48 @@
             font-family: Arial, sans-serif;
             font-size: 0.95rem;
             outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .campo input:focus {
             border-color: var(--color-dorado);
+        }
+
+        /* Estilos cuando hay error en un campo */
+        .campo--error label {
+            color: var(--color-error);
+        }
+
+        .campo--error input[type="text"],
+        .campo--error input[type="email"],
+        .campo--error input[type="password"] {
+            border-color: var(--color-error);
+            box-shadow: 0 0 8px rgba(255, 77, 77, 0.45);
+        }
+
+        .error-campo-texto {
+            font-size: 0.82rem;
+            color: var(--color-error);
+            font-family: Arial, sans-serif;
+            min-height: 16px;
+        }
+
+        .mostrar-pass-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            color: var(--color-texto-suave);
+            user-select: none;
+        }
+
+        .mostrar-pass-box input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--color-dorado);
+            cursor: pointer;
         }
 
         .preview-box {
@@ -219,8 +258,45 @@
         .mensaje-estado {
             text-align: center;
             font-size: 0.9rem;
-            color: #90ee90;
+            color: var(--color-error);
             min-height: 20px;
+        }
+
+        /* VENTANA MODAL CENTRADA DE ÉXITO */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.72);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 999;
+        }
+
+        .modal-overlay.activo {
+            display: flex;
+        }
+
+        .modal-exito {
+            background-color: var(--bg-tarjeta);
+            border: 3px solid var(--color-dorado);
+            border-radius: 20px;
+            padding: 30px 26px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .modal-exito p {
+            font-size: 1.25rem;
+            color: var(--color-dorado);
+            letter-spacing: 0.5px;
         }
 
         /* SECCIÓN DE DECK EN PERFIL */
@@ -389,7 +465,7 @@
     </header>
 
     <main>
-        <form id="form-perfil" class="tarjeta-form">
+        <form id="form-perfil" class="tarjeta-form" novalidate>
             <h1>Crear Perfil de Duelista</h1>
 
             <div class="preview-box">
@@ -397,19 +473,26 @@
                 <input type="file" id="input-foto" accept="image/*">
             </div>
 
-            <div class="campo">
+            <div class="campo" id="campo-usuario">
                 <label for="usuario">Nombre de usuario</label>
                 <input type="text" id="usuario" required placeholder="Ej. YugiMoto_99">
+                <span class="error-campo-texto" id="error-usuario"></span>
             </div>
 
-            <div class="campo">
-                <label for="correo">Correo electronico</label>
-                <input type="email" id="correo" required placeholder="duelista@ejemplo.com">
+            <div class="campo" id="campo-correo">
+                <label for="correo">Correo electronico (Gmail)</label>
+                <input type="email" id="correo" required placeholder="duelista@gmail.com">
+                <span class="error-campo-texto" id="error-correo"></span>
             </div>
 
-            <div class="campo">
-                <label for="contrasena">Contraseña</label>
-                <input type="password" id="contrasena" required minlength="4" placeholder="••••••••">
+            <div class="campo" id="campo-contrasena">
+                <label for="contrasena">Contraseña (mínimo 8 caracteres)</label>
+                <input type="password" id="contrasena" required minlength="8" placeholder="Mínimo 8 caracteres">
+                <label class="mostrar-pass-box">
+                    <input type="checkbox" id="chk-mostrar-contrasena">
+                    <span>Mostrar contraseña</span>
+                </label>
+                <span class="error-campo-texto" id="error-contrasena"></span>
             </div>
 
             <button type="submit" class="btn-dorado">Guardar Perfil</button>
@@ -425,6 +508,14 @@
             <div class="deck-lista" id="lista-deck"></div>
         </section>
     </main>
+
+    <!-- Ventana centrada al crear el perfil con éxito -->
+    <div id="modal-exito" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="texto-modal-exito">
+        <div class="modal-exito">
+            <p id="texto-modal-exito">se creo el perfil con exito</p>
+            <button type="button" id="btn-cerrar-modal" class="btn-dorado">Aceptar</button>
+        </div>
+    </div>
 
     <footer>
         <p>&copy; 2026 Yu-Gi-Oh! Templo de Duelo. Todos los derechos reservados.</p>
@@ -454,14 +545,62 @@
         const listaDeck = document.getElementById('lista-deck');
         const contadorDeck = document.getElementById('contador-deck');
 
+        const inputUsuario = document.getElementById('usuario');
+        const inputCorreo = document.getElementById('correo');
+        const inputContrasena = document.getElementById('contrasena');
+        const chkMostrarContrasena = document.getElementById('chk-mostrar-contrasena');
+
+        const campoUsuario = document.getElementById('campo-usuario');
+        const campoCorreo = document.getElementById('campo-correo');
+        const campoContrasena = document.getElementById('campo-contrasena');
+
+        const errorUsuario = document.getElementById('error-usuario');
+        const errorCorreo = document.getElementById('error-correo');
+        const errorContrasena = document.getElementById('error-contrasena');
+
+        const modalExito = document.getElementById('modal-exito');
+        const btnCerrarModal = document.getElementById('btn-cerrar-modal');
+
         let fotoBase64Actual = './imagenes/logo.png';
+
+        chkMostrarContrasena.addEventListener('change', () => {
+            inputContrasena.type = chkMostrarContrasena.checked ? 'text' : 'password';
+        });
+
+        function limpiarErrores() {
+            [campoUsuario, campoCorreo, campoContrasena].forEach((campo) => {
+                campo.classList.remove('campo--error');
+            });
+            [errorUsuario, errorCorreo, errorContrasena].forEach((err) => {
+                err.textContent = '';
+            });
+            mensajeEstado.textContent = '';
+        }
+
+        function marcarErrorCampo(campo, elementoError, mensaje) {
+            campo.classList.add('campo--error');
+            elementoError.textContent = mensaje;
+        }
+
+        [inputUsuario, inputCorreo, inputContrasena].forEach((input) => {
+            input.addEventListener('input', limpiarErrores);
+        });
+
+        btnCerrarModal.addEventListener('click', () => {
+            modalExito.classList.remove('activo');
+        });
+
+        modalExito.addEventListener('click', (e) => {
+            if (e.target === modalExito) {
+                modalExito.classList.remove('activo');
+            }
+        });
 
         inputFoto.addEventListener('change', (e) => {
             const archivo = e.target.files[0];
             if (!archivo) return;
 
             if (archivo.size > 1.5 * 1024 * 1024) {
-                mensajeEstado.style.color = '#ff8080';
                 mensajeEstado.textContent = 'Elige una imagen menor a 1.5 MB.';
                 return;
             }
@@ -497,9 +636,9 @@
             if (!guardado) return;
 
             const datos = JSON.parse(guardado);
-            document.getElementById('usuario').value = datos.usuario || '';
-            document.getElementById('correo').value = datos.correo || '';
-            document.getElementById('contrasena').value = datos.contrasena || '';
+            inputUsuario.value = datos.usuario || '';
+            inputCorreo.value = datos.correo || '';
+            inputContrasena.value = datos.contrasena || '';
             if (datos.foto) {
                 fotoBase64Actual = datos.foto;
                 previewImg.src = datos.foto;
@@ -577,23 +716,52 @@
 
         formPerfil.addEventListener('submit', (e) => {
             e.preventDefault();
+            limpiarErrores();
+
+            const usuarioVal = inputUsuario.value.trim();
+            const correoVal = inputCorreo.value.trim().toLowerCase();
+            const contrasenaVal = inputContrasena.value;
+
+            let hayError = false;
+            const regexGmail = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+
+            if (usuarioVal === '') {
+                marcarErrorCampo(campoUsuario, errorUsuario, 'Error: escribe un nombre de usuario.');
+                hayError = true;
+            }
+
+            if (!regexGmail.test(correoVal)) {
+                marcarErrorCampo(campoCorreo, errorCorreo, 'Error: el correo debe ser una dirección válida de @gmail.com.');
+                hayError = true;
+            }
+
+            if (contrasenaVal.length < 8) {
+                marcarErrorCampo(campoContrasena, errorContrasena, 'Error: la contraseña debe tener al menos 8 caracteres.');
+                hayError = true;
+            }
+
+            if (hayError) {
+                mensajeEstado.textContent = 'Revisa los campos marcados en rojo antes de guardar.';
+                return;
+            }
+
             const perfil = {
-                usuario: document.getElementById('usuario').value.trim(),
-                correo: document.getElementById('correo').value.trim(),
-                contrasena: document.getElementById('contrasena').value,
+                usuario: usuarioVal,
+                correo: correoVal,
+                contrasena: contrasenaVal,
                 foto: fotoBase64Actual
             };
 
             localStorage.setItem(CLAVE_PERFIL, JSON.stringify(perfil));
-            mensajeEstado.style.color = '#90ee90';
-            mensajeEstado.textContent = 'Perfil guardado exitosamente.';
             btnCerrarSesion.style.display = 'inline-block';
             actualizarHeaderConPerfil();
+            modalExito.classList.add('activo');
         });
 
         btnCerrarSesion.addEventListener('click', () => {
             localStorage.removeItem(CLAVE_PERFIL);
             formPerfil.reset();
+            inputContrasena.type = 'password';
             fotoBase64Actual = './imagenes/logo.png';
             previewImg.src = fotoBase64Actual;
             btnCerrarSesion.style.display = 'none';
