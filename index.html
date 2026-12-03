@@ -45,27 +45,37 @@
             width: 100%;
         }
 
-        .componente-boton {
-            background-color: #3c140a;
-            color: var(--color-dorado);
-            padding: 14px 28px;
-            border-radius: 8px;
-            border: 2px solid #5a2412;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-            font-weight: bold;
-            text-transform: uppercase;
-            text-decoration: none;
-            display: inline-block;
-            letter-spacing: 1px;
-            transition: all 0.2s ease;
-        }
+           .inicio-main__btn {
+    background-color: var(--color-dorado);
+    color: var(--bg-tarjeta);
+    font-family: var(--fuente-principal);
+    font-weight: bold;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-decoration: none;
+    padding: 14px 32px;
+    border-radius: 4px;
+    border: 2px solid var(--bg-tarjeta);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.35);
+    display: inline-block;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
 
-        .componente-boton:hover {
-            background-color: #5a2412;
-            color: #fff;
-            transform: scale(1.05);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+.inicio-main__btn:hover {
+    background-color: #ffd466;
+    color: #200803;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 768px) {
+    .inicio-main__btn {
+        font-size: 1rem;
+        padding: 12px 24px;
+    }
+}
         }
 
         .componente-aviso {
