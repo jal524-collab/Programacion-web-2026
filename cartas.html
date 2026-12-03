@@ -196,7 +196,41 @@
         .card-img { width: 140px; height: auto; border-radius: 4px; object-fit: contain; }
         .card-info { flex: 1; display: flex; flex-direction: column; gap: 5px; font-size: 0.95rem; line-height: 1.4; }
         .card-title { font-size: 1.3rem; font-weight: bold; margin: 0 0 5px 0; color: var(--color-blanco); }
-        .card-desc { flex: 2; padding-left: 15px; font-size: 0.95rem; line-height: 1.5; color: var(--color-texto-suave); }
+
+        .card-desc-box {
+            flex: 2;
+            padding-left: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--color-texto-suave);
+        }
+
+        .btn-leer-mas {
+            background-color: #5a2412;
+            color: var(--color-dorado);
+            border: 1px solid var(--color-dorado);
+            border-radius: 8px;
+            padding: 5px 12px;
+            font-family: var(--fuente-principal);
+            font-size: 0.82rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-leer-mas:hover {
+            background-color: #702e17;
+            color: var(--color-blanco);
+        }
 
         .paginacion-controles {
             display: flex;
@@ -265,8 +299,9 @@
                 flex-direction: column;
                 text-align: center;
             }
-            .card-desc {
+            .card-desc-box {
                 padding-left: 0;
+                align-items: center;
             }
         }
     </style>
@@ -307,6 +342,7 @@
         const CLAVE_DECK = 'temploDueloDeck';
         const MAX_CARTAS_DECK = 40;
         const MAX_COPIAS_CARTA = 3;
+        const LIMITE_RESUMEN = 115;
 
         const paginasCartas = [
             // Página 1
@@ -328,7 +364,7 @@
                     detalles: "Lanzador de Conjuros/Efecto",
                     atk: "500",
                     def: "200",
-                    desc: "Cuando esta carta es Invocada: aplica estos efectos, en secuencia, dependiendo del número de 'Chica Maga Oscura' en tu lado del campo o Cementerio...",
+                    desc: "Cuando esta carta es Invocada: aplica estos efectos, en secuencia, dependiendo del número de 'Chica Maga Oscura' en tu lado del campo o Cementerio. ● 1+: esta carta gana 500 ATK. ● 2+: añade 1 'Mago Oscuro' o 'Chica Maga Oscura' de tu Deck o Cementerio a tu mano. ● 3+: añade 1 carta Mágica/de Trampa Normal de tu Deck a tu mano.",
                     imagen: "./imagenes/maga_oscura.png"
                 },
                 {
@@ -406,6 +442,7 @@
 
         let paginaCartaActual = 0;
         const todasLasCartas = paginasCartas.flat();
+        const cartasExpandidas = new Set();
 
         function obtenerDeck() {
             const raw = localStorage.getItem(CLAVE_DECK);
@@ -425,6 +462,15 @@
             avisoDeck.textContent = '';
             avisoDeck.style.display = 'none';
         }
+
+        window.alternarLeerMas = function(nombreCarta) {
+            if (cartasExpandidas.has(nombreCarta)) {
+                cartasExpandidas.delete(nombreCarta);
+            } else {
+                cartasExpandidas.add(nombreCarta);
+            }
+            renderizarCartas();
+        };
 
         window.accionDeckCarta = function(nombreCarta, modo) {
             const deck = obtenerDeck();
@@ -472,6 +518,16 @@
             const claseExtra = mostrarMenos ? 'btn-deck--en-deck' : '';
             const nombreEscapado = carta.nombre.replace(/'/g, "\\'");
 
+            const esLarga = carta.desc.length > LIMITE_RESUMEN;
+            const estaExpandida = cartasExpandidas.has(carta.nombre);
+            const textoMostrar = (!esLarga || estaExpandida)
+                ? carta.desc
+                : `${carta.desc.slice(0, LIMITE_RESUMEN).trim()}...`;
+
+            const botonLeerMas = esLarga
+                ? `<button type="button" class="btn-leer-mas" onclick="alternarLeerMas('${nombreEscapado}')">${estaExpandida ? 'Leer menos' : 'Leer más'}</button>`
+                : '';
+
             return `
                 <div class="card-item componente-tarjeta">
                     <img src="${carta.imagen}" alt="${carta.nombre}" class="card-img">
@@ -482,8 +538,9 @@
                         <div>${carta.detalles}</div>
                         <div><strong>ATK:</strong> ${carta.atk} <strong>DEF:</strong> ${carta.def}</div>
                     </div>
-                    <div class="card-desc">
-                        ${carta.desc}
+                    <div class="card-desc-box">
+                        <p class="card-desc">${textoMostrar}</p>
+                        ${botonLeerMas}
                     </div>
                     <div class="deck-acciones">
                         <button
