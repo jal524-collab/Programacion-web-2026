@@ -61,6 +61,33 @@
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
         }
 
+        .btn-deck {
+            background-color: #5a2412;
+            color: var(--color-dorado);
+            border: 2px solid var(--color-dorado);
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-family: var(--fuente-principal);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.35);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .btn-deck:hover {
+            background-color: #702e17;
+            color: var(--color-blanco);
+            transform: scale(1.06);
+        }
+
+        .btn-deck--en-deck {
+            background-color: #7a1c12;
+            color: var(--color-blanco);
+            border-color: #ff9e80;
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             min-height: 100vh;
@@ -249,6 +276,8 @@
     </footer>
 
     <script>
+        const CLAVE_DECK = 'temploDueloDeck';
+
         const paginasCartas = [
             // Página 1
             [
@@ -347,7 +376,43 @@
         let paginaCartaActual = 0;
         const todasLasCartas = paginasCartas.flat();
 
+        function obtenerDeck() {
+            const raw = localStorage.getItem(CLAVE_DECK);
+            return raw ? JSON.parse(raw) : [];
+        }
+
+        function guardarDeck(deck) {
+            localStorage.setItem(CLAVE_DECK, JSON.stringify(deck));
+        }
+
+        function estaEnDeck(nombreCarta) {
+            const deck = obtenerDeck();
+            return deck.some((item) => item.nombre === nombreCarta);
+        }
+
+        window.alternarCartaEnDeck = function(nombreCarta) {
+            const deck = obtenerDeck();
+            const indice = deck.findIndex((item) => item.nombre === nombreCarta);
+
+            if (indice >= 0) {
+                deck.splice(indice, 1);
+            } else {
+                const cartaEncontrada = todasLasCartas.find((item) => item.nombre === nombreCarta);
+                if (cartaEncontrada) {
+                    deck.push(cartaEncontrada);
+                }
+            }
+
+            guardarDeck(deck);
+            renderizarCartas();
+        };
+
         function crearTarjetaHTML(carta) {
+            const agregada = estaEnDeck(carta.nombre);
+            const simbolo = agregada ? '[-]' : '[+]';
+            const tituloBoton = agregada ? 'Quitar del deck' : 'Agregar al deck';
+            const claseExtra = agregada ? 'btn-deck--en-deck' : '';
+
             return `
                 <div class="card-item componente-tarjeta">
                     <img src="${carta.imagen}" alt="${carta.nombre}" class="card-img">
@@ -361,6 +426,13 @@
                     <div class="card-desc">
                         ${carta.desc}
                     </div>
+                    <button
+                        type="button"
+                        class="btn-deck ${claseExtra}"
+                        title="${tituloBoton}"
+                        aria-label="${tituloBoton}"
+                        onclick="alternarCartaEnDeck('${carta.nombre.replace(/'/g, "\\'")}')"
+                    >${simbolo}</button>
                 </div>
             `;
         }
