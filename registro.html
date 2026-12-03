@@ -36,45 +36,56 @@
             font-family: var(--fuente-principal);
         }
 
-        header {
+        .site-header {
             width: 100%;
             background-color: var(--bg-header);
             padding: 12px 30px;
             display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
+            justify-content: flex-start;
             align-items: center;
-            gap: 12px;
+            gap: 25px;
             border-bottom: 2px solid var(--bg-tarjeta);
             position: sticky;
             top: 0;
             z-index: 100;
         }
 
-        .logo-nav { height: 45px; width: auto; }
+        .logo-nav { height: 45px; width: auto; display: block; }
 
-        nav {
+        .site-nav {
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
             gap: 20px;
         }
 
-        nav a {
+        .site-nav a {
             color: var(--color-dorado);
             text-decoration: none;
             font-weight: bold;
+            font-size: 1rem;
             text-shadow: var(--sombra-texto);
             transition: color 0.2s ease;
         }
 
-        nav a.active, nav a:hover {
+        .site-nav a.active, .site-nav a:hover {
             color: var(--color-blanco);
             text-decoration: underline;
         }
 
+        .hamburguesa-btn {
+            display: none;
+            background: none;
+            border: 2px solid var(--color-dorado);
+            border-radius: 8px;
+            color: var(--color-dorado);
+            font-size: 1.5rem;
+            padding: 4px 10px;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
         .perfil-header-badge {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 10px;
             color: var(--color-blanco);
@@ -217,22 +228,45 @@
             color: var(--color-dorado);
             background-color: var(--bg-header);
         }
+
+        @media (max-width: 768px) {
+            .site-header {
+                flex-wrap: wrap;
+                justify-content: space-between;
+                padding: 10px 20px;
+                gap: 10px;
+            }
+            .hamburguesa-btn {
+                display: block;
+            }
+            .site-nav {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                gap: 14px;
+                padding-top: 15px;
+                padding-bottom: 5px;
+                border-top: 1px solid rgba(243, 198, 83, 0.3);
+                text-align: center;
+            }
+            .site-nav.abierto {
+                display: flex;
+            }
+        }
     </style>
-<header class="site-header">
-    <a href="index.html">
-        <img src="./imagenes/logo.png" alt="Yu-Gi-Oh! Templo de Duelo" class="logo-nav">
-    </a>
-    
-    <!-- Botón hamburguesa (solo se verá en celulares) -->
-    <button id="btn-hamburguesa" class="hamburguesa-btn" aria-label="Abrir menú">&#9776;</button>
-    
-    <nav id="menu-nav" class="site-nav">
-        <a href="cartas.html" class="active">CARTAS</a> <!-- Mueve la clase "active" según la página -->
-        <a href="duelos.html">DUELOS</a>
-        <a href="sucursal.html">SUCURSAL</a>
-        <a href="registro.html">Registrarse / Iniciar sesión</a>
-    </nav>
-</header>
+</head>
+<body>
+
+    <header class="site-header">
+        <a href="index.html"><img src="./imagenes/logo.png" alt="Yu-Gi-Oh!" class="logo-nav"></a>
+        <button id="btn-hamburguesa" class="hamburguesa-btn" aria-label="Abrir menú">&#9776;</button>
+        <nav id="nav-principal" class="site-nav">
+            <a href="cartas.html">CARTAS</a>
+            <a href="duelos.html">DUELOS</a>
+            <a href="sucursal.html">SUCURSAL</a>
+            <a href="registro.html" id="enlace-perfil" class="active">Registrarse / Iniciar sesion</a>
+        </nav>
+    </header>
 
     <main>
         <form id="form-perfil" class="tarjeta-form">
@@ -269,6 +303,16 @@
     </footer>
 
     <script>
+        const btnHamburguesa = document.getElementById('btn-hamburguesa');
+        const navPrincipal = document.getElementById('nav-principal');
+
+        if (btnHamburguesa && navPrincipal) {
+            btnHamburguesa.addEventListener('click', () => {
+                navPrincipal.classList.toggle('abierto');
+                btnHamburguesa.innerHTML = navPrincipal.classList.contains('abierto') ? '&#10005;' : '&#9776;';
+            });
+        }
+
         const CLAVE_PERFIL = 'temploDueloPerfil';
         const inputFoto = document.getElementById('input-foto');
         const previewImg = document.getElementById('preview-img');
@@ -308,54 +352,4 @@
             badge.id = 'enlace-perfil';
             badge.className = 'perfil-header-badge active';
             badge.innerHTML = `
-                <img src="${datos.foto}" alt="${datos.usuario}">
-                <span>${datos.usuario}</span>
-            `;
-            enlacePerfil.replaceWith(badge);
-        }
-
-        function cargarDatosEnFormulario() {
-            const guardado = localStorage.getItem(CLAVE_PERFIL);
-            if (!guardado) return;
-
-            const datos = JSON.parse(guardado);
-            document.getElementById('usuario').value = datos.usuario || '';
-            document.getElementById('correo').value = datos.correo || '';
-            document.getElementById('contrasena').value = datos.contrasena || '';
-            if (datos.foto) {
-                fotoBase64Actual = datos.foto;
-                previewImg.src = datos.foto;
-            }
-            btnCerrarSesion.style.display = 'inline-block';
-        }
-
-        formPerfil.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const perfil = {
-                usuario: document.getElementById('usuario').value.trim(),
-                correo: document.getElementById('correo').value.trim(),
-                contrasena: document.getElementById('contrasena').value,
-                foto: fotoBase64Actual
-            };
-
-            localStorage.setItem(CLAVE_PERFIL, JSON.stringify(perfil));
-            mensajeEstado.style.color = '#90ee90';
-            mensajeEstado.textContent = 'Perfil guardado exitosamente.';
-            btnCerrarSesion.style.display = 'inline-block';
-            actualizarHeaderConPerfil();
-        });
-
-        btnCerrarSesion.addEventListener('click', () => {
-            localStorage.removeItem(CLAVE_PERFIL);
-            formPerfil.reset();
-            fotoBase64Actual = './imagenes/logo.png';
-            previewImg.src = fotoBase64Actual;
-            btnCerrarSesion.style.display = 'none';
-            location.reload();
-        });
-
-        cargarDatosEnFormulario();
-        actualizarHeaderConPerfil();
-    </script>
-</body>
-</html>
+                <img src="${datos.foto}" alt="${datos.
