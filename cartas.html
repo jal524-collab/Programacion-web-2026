@@ -61,6 +61,19 @@
             box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
         }
 
+        .deck-acciones {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .deck-copias-badge {
+            font-size: 0.8rem;
+            color: var(--color-texto-suave);
+        }
+
         .btn-deck {
             background-color: #5a2412;
             color: var(--color-dorado);
@@ -86,6 +99,19 @@
             background-color: #7a1c12;
             color: var(--color-blanco);
             border-color: #ff9e80;
+        }
+
+        .aviso-deck {
+            width: 100%;
+            text-align: center;
+            background-color: #240b05;
+            color: #ff9e80;
+            border: 1px solid #ff9e80;
+            border-radius: 12px;
+            padding: 10px 16px;
+            margin-bottom: 15px;
+            font-size: 0.92rem;
+            display: none;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -151,7 +177,7 @@
             align-items: center;
         }
 
-        .search-box { width: 100%; margin-bottom: 20px; }
+        .search-box { width: 100%; margin-bottom: 15px; }
         .search-input {
             width: 100%;
             padding: 12px 20px;
@@ -263,6 +289,8 @@
             <input type="text" id="buscador-cartas" class="search-input" placeholder="🔍 BUSCAR CARTA">
         </div>
 
+        <div id="aviso-deck" class="aviso-deck"></div>
+
         <div class="card-list" id="lista-cartas"></div>
 
         <div class="paginacion-controles">
@@ -277,6 +305,8 @@
 
     <script>
         const CLAVE_DECK = 'temploDueloDeck';
+        const MAX_CARTAS_DECK = 40;
+        const MAX_COPIAS_CARTA = 3;
 
         const paginasCartas = [
             // Página 1
@@ -372,6 +402,7 @@
         const btnAtrasCartas = document.getElementById('btn-atras-cartas');
         const btnSiguienteCartas = document.getElementById('btn-siguiente-cartas');
         const controlesPaginacion = document.querySelector('.paginacion-controles');
+        const avisoDeck = document.getElementById('aviso-deck');
 
         let paginaCartaActual = 0;
         const todasLasCartas = paginasCartas.flat();
@@ -385,33 +416,66 @@
             localStorage.setItem(CLAVE_DECK, JSON.stringify(deck));
         }
 
-        function estaEnDeck(nombreCarta) {
-            const deck = obtenerDeck();
-            return deck.some((item) => item.nombre === nombreCarta);
+        function contarCopiasEnDeck(nombreCarta) {
+            return obtenerDeck().filter((item) => item.nombre === nombreCarta).length;
         }
 
-        window.alternarCartaEnDeck = function(nombreCarta) {
-            const deck = obtenerDeck();
-            const indice = deck.findIndex((item) => item.nombre === nombreCarta);
+        function mostrarAvisoDeck(texto) {
+            avisoDeck.textContent = texto;
+            avisoDeck.style.display = 'block';
+        }
 
-            if (indice >= 0) {
-                deck.splice(indice, 1);
+        function ocultarAvisoDeck() {
+            avisoDeck.textContent = '';
+            avisoDeck.style.display = 'none';
+        }
+
+        window.accionDeckCarta = function(nombreCarta, modo) {
+            const deck = obtenerDeck();
+            const copiasActuales = deck.filter((item) => item.nombre === nombreCarta).length;
+
+            if (modo === 'quitar') {
+                const indice = deck.findIndex((item) => item.nombre === nombreCarta);
+                if (indice >= 0) {
+                    deck.splice(indice, 1);
+                    guardarDeck(deck);
+                    ocultarAvisoDeck();
+                }
             } else {
+                if (deck.length >= MAX_CARTAS_DECK) {
+                    mostrarAvisoDeck(`Tu deck ya alcanzó el máximo de ${MAX_CARTAS_DECK} cartas.`);
+                    renderizarCartas();
+                    return;
+                }
+                if (copiasActuales >= MAX_COPIAS_CARTA) {
+                    mostrarAvisoDeck(`Solo se permiten ${MAX_COPIAS_CARTA} copias de "${nombreCarta}".`);
+                    renderizarCartas();
+                    return;
+                }
                 const cartaEncontrada = todasLasCartas.find((item) => item.nombre === nombreCarta);
                 if (cartaEncontrada) {
                     deck.push(cartaEncontrada);
+                    guardarDeck(deck);
+                    ocultarAvisoDeck();
                 }
             }
 
-            guardarDeck(deck);
             renderizarCartas();
         };
 
         function crearTarjetaHTML(carta) {
-            const agregada = estaEnDeck(carta.nombre);
-            const simbolo = agregada ? '[-]' : '[+]';
-            const tituloBoton = agregada ? 'Quitar del deck' : 'Agregar al deck';
-            const claseExtra = agregada ? 'btn-deck--en-deck' : '';
+            const deck = obtenerDeck();
+            const copias = deck.filter((item) => item.nombre === carta.nombre).length;
+            const deckLleno = deck.length >= MAX_CARTAS_DECK;
+            const topeCopias = copias >= MAX_COPIAS_CARTA;
+
+            // Si alcanzó 3 copias o el deck llegó a 40 cartas, muestra [-] para quitar; si no, muestra [+]
+            const mostrarMenos = copias > 0 && (topeCopias || deckLleno);
+            const modo = mostrarMenos ? 'quitar' : 'agregar';
+            const simbolo = mostrarMenos ? '[-]' : '[+]';
+            const tituloBoton = mostrarMenos ? 'Quitar una copia del deck' : 'Agregar copia al deck';
+            const claseExtra = mostrarMenos ? 'btn-deck--en-deck' : '';
+            const nombreEscapado = carta.nombre.replace(/'/g, "\\'");
 
             return `
                 <div class="card-item componente-tarjeta">
@@ -426,13 +490,16 @@
                     <div class="card-desc">
                         ${carta.desc}
                     </div>
-                    <button
-                        type="button"
-                        class="btn-deck ${claseExtra}"
-                        title="${tituloBoton}"
-                        aria-label="${tituloBoton}"
-                        onclick="alternarCartaEnDeck('${carta.nombre.replace(/'/g, "\\'")}')"
-                    >${simbolo}</button>
+                    <div class="deck-acciones">
+                        <button
+                            type="button"
+                            class="btn-deck ${claseExtra}"
+                            title="${tituloBoton}"
+                            aria-label="${tituloBoton}"
+                            onclick="accionDeckCarta('${nombreEscapado}', '${modo}')"
+                        >${simbolo}</button>
+                        <span class="deck-copias-badge">Deck: ${copias}/${MAX_COPIAS_CARTA}</span>
+                    </div>
                 </div>
             `;
         }
