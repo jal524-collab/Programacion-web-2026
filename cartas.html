@@ -416,10 +416,6 @@
             localStorage.setItem(CLAVE_DECK, JSON.stringify(deck));
         }
 
-        function contarCopiasEnDeck(nombreCarta) {
-            return obtenerDeck().filter((item) => item.nombre === nombreCarta).length;
-        }
-
         function mostrarAvisoDeck(texto) {
             avisoDeck.textContent = texto;
             avisoDeck.style.display = 'block';
@@ -469,7 +465,6 @@
             const deckLleno = deck.length >= MAX_CARTAS_DECK;
             const topeCopias = copias >= MAX_COPIAS_CARTA;
 
-            // Si alcanzó 3 copias o el deck llegó a 40 cartas, muestra [-] para quitar; si no, muestra [+]
             const mostrarMenos = copias > 0 && (topeCopias || deckLleno);
             const modo = mostrarMenos ? 'quitar' : 'agregar';
             const simbolo = mostrarMenos ? '[-]' : '[+]';
@@ -512,7 +507,7 @@
                 controlesPaginacion.style.display = 'none';
 
                 const cartasCoincidentes = todasLasCartas.filter(
-                    (carta) => carta.nombre.trim().toLowerCase() === termino
+                    (carta) => carta.nombre.toLowerCase().includes(termino)
                 );
 
                 if (cartasCoincidentes.length > 0) {
@@ -522,7 +517,7 @@
                 } else {
                     contenedorCartas.innerHTML = `
                         <div class="componente-tarjeta" style="justify-content: center;">
-                            <p style="color: var(--color-texto-suave);">No se encontró ninguna carta con el nombre exacto "${inputBuscador.value.trim()}".</p>
+                            <p style="color: var(--color-texto-suave);">No se encontró ninguna carta que contenga "${inputBuscador.value.trim()}".</p>
                         </div>
                     `;
                 }
