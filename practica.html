@@ -37,14 +37,15 @@
             font-family: var(--fuente-principal);
         }
 
-        /* BEM: Header */
+        /* BEM: Header alineado a la izquierda */
         .inicio-header {
             width: 100%;
             background-color: var(--bg-header);
             padding: 12px 30px;
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-start;
             align-items: center;
+            gap: 25px;
             border-bottom: 2px solid var(--bg-tarjeta);
             box-shadow: 0 4px 8px rgba(0,0,0,0.3);
             position: sticky;
@@ -55,22 +56,39 @@
         .inicio-header__logo-img {
             height: 45px;
             width: auto;
+            display: block;
+        }
+
+        .inicio-header__nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
         }
 
         .inicio-header__nav-link {
             color: var(--color-dorado);
             text-decoration: none;
-            margin-left: 20px;
             font-weight: bold;
             font-size: 1rem;
             text-shadow: var(--sombra-texto);
             transition: color 0.2s;
         }
 
-        /* PSEUDOCLASE: :hover */
         .inicio-header__nav-link:hover {
             color: var(--color-blanco);
             text-decoration: underline;
+        }
+
+        .hamburguesa-btn {
+            display: none;
+            background: none;
+            border: 2px solid var(--color-dorado);
+            border-radius: 8px;
+            color: var(--color-dorado);
+            font-size: 1.5rem;
+            padding: 4px 10px;
+            cursor: pointer;
+            margin-left: auto;
         }
 
         /* BEM: Main */
@@ -98,7 +116,6 @@
             position: relative;
         }
 
-        /* PSEUDOELEMENTO: ::after para decorar el título */
         .inicio-main__title::after {
             content: '';
             display: block;
@@ -173,22 +190,56 @@
             border-top: 1px solid var(--bg-tarjeta);
         }
 
+        .nav-perfil-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--color-dorado);
+            text-decoration: none;
+            font-weight: bold;
+            background-color: #5a2412;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--color-dorado);
+            transition: all 0.2s ease;
+        }
+        .nav-perfil-badge:hover {
+            color: var(--color-blanco);
+            transform: scale(1.03);
+        }
+        .nav-perfil-badge img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
         /* Responsive para pantallas pequeñas (móviles) */
         @media (max-width: 768px) {
             .inicio-header {
-                flex-direction: column;
-                gap: 12px;
-                padding: 10px;
-            }
-            .inicio-header nav {
-                display: flex;
                 flex-wrap: wrap;
-                justify-content: center;
-                gap: 8px;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 10px 20px;
+            }
+            .hamburguesa-btn {
+                display: block;
+            }
+            .inicio-header__nav {
+                display: none;
+                flex-direction: column;
+                width: 100%;
+                gap: 14px;
+                padding-top: 15px;
+                padding-bottom: 5px;
+                border-top: 1px solid rgba(243, 198, 83, 0.3);
+                text-align: center;
+            }
+            .inicio-header__nav.abierto {
+                display: flex;
             }
             .inicio-header__nav-link {
-                margin-left: 0;
-                font-size: 0.85rem;
+                font-size: 0.95rem;
             }
             .inicio-main__title {
                 font-size: 2.2rem;
@@ -202,12 +253,11 @@
 <body>
 
     <header class="inicio-header">
-        <div>
-            <a href="index.html">
-                <img src="./imagenes/logo.png" alt="Yu-Gi-Oh! Templo de Duelo" class="inicio-header__logo-img">
-            </a>
-        </div>
-        <nav>
+        <a href="index.html">
+            <img src="./imagenes/logo.png" alt="Yu-Gi-Oh! Templo de Duelo" class="inicio-header__logo-img">
+        </a>
+        <button id="btn-hamburguesa" class="hamburguesa-btn" aria-label="Abrir menú">&#9776;</button>
+        <nav id="menu-nav" class="inicio-header__nav">
             <a href="cartas.html" class="inicio-header__nav-link">CARTAS</a>
             <a href="duelos.html" class="inicio-header__nav-link">DUELOS</a>
             <a href="sucursal.html" class="inicio-header__nav-link">SUCURSAL</a>
@@ -236,53 +286,37 @@
         <p>&copy; 2026 Yu-Gi-Oh! Templo de Duelo. Todos los derechos reservados.</p>
     </footer>
 
+    <script>
+        const btnHamburguesa = document.getElementById('btn-hamburguesa');
+        const menuNav = document.getElementById('menu-nav');
 
-    <style>
-    .nav-perfil-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        color: var(--color-dorado);
-        text-decoration: none;
-        font-weight: bold;
-        background-color: #5a2412;
-        padding: 4px 12px;
-        border-radius: 20px;
-        border: 1px solid var(--color-dorado);
-        transition: all 0.2s ease;
-    }
-    .nav-perfil-badge:hover {
-        color: var(--color-blanco);
-        transform: scale(1.03);
-    }
-    .nav-perfil-badge img {
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        object-fit: cover;
-    }
-</style>
-<script>
-    (function mostrarPerfilEnNav() {
-        const raw = localStorage.getItem('temploDueloPerfil');
-        if (!raw) return;
+        if (btnHamburguesa && menuNav) {
+            btnHamburguesa.addEventListener('click', () => {
+                menuNav.classList.toggle('abierto');
+                btnHamburguesa.innerHTML = menuNav.classList.contains('abierto') ? '&#10005;' : '&#9776;';
+            });
+        }
 
-        const perfil = JSON.parse(raw);
-        const enlaces = document.querySelectorAll('header nav a');
-        enlaces.forEach((enlace) => {
-            if (enlace.getAttribute('href') === 'registro.html') {
-                const badge = document.createElement('a');
-                badge.href = 'registro.html';
-                badge.className = 'nav-perfil-badge';
-                badge.innerHTML = `
-                    <img src="${perfil.foto}" alt="${perfil.usuario}">
-                    <span>${perfil.usuario}</span>
-                `;
-                enlace.replaceWith(badge);
-            }
-        });
-    })();
-</script>
+        (function mostrarPerfilEnNav() {
+            const raw = localStorage.getItem('temploDueloPerfil');
+            if (!raw) return;
+
+            const perfil = JSON.parse(raw);
+            const enlaces = document.querySelectorAll('header nav a');
+            enlaces.forEach((enlace) => {
+                if (enlace.getAttribute('href') === 'registro.html') {
+                    const badge = document.createElement('a');
+                    badge.href = 'registro.html';
+                    badge.className = 'nav-perfil-badge';
+                    badge.innerHTML = `
+                        <img src="${perfil.foto}" alt="${perfil.usuario}">
+                        <span>${perfil.usuario}</span>
+                    `;
+                    enlace.replaceWith(badge);
+                }
+            });
+        })();
+    </script>
 
 </body>
 </html>
