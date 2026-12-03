@@ -420,7 +420,7 @@
         <section class="seccion-deck" id="seccion-deck">
             <div class="deck-encabezado">
                 <h2>Mi Deck</h2>
-                <span class="deck-contador" id="contador-deck">0 cartas</span>
+                <span class="deck-contador" id="contador-deck">0 / 40 cartas</span>
             </div>
             <div class="deck-lista" id="lista-deck"></div>
         </section>
@@ -443,6 +443,9 @@
 
         const CLAVE_PERFIL = 'temploDueloPerfil';
         const CLAVE_DECK = 'temploDueloDeck';
+        const MAX_CARTAS_DECK = 40;
+        const MAX_COPIAS_CARTA = 3;
+
         const inputFoto = document.getElementById('input-foto');
         const previewImg = document.getElementById('preview-img');
         const formPerfil = document.getElementById('form-perfil');
@@ -510,32 +513,51 @@
         }
 
         window.quitarCartaDelDeck = function(nombreCarta) {
-            const deck = obtenerDeck().filter((carta) => carta.nombre !== nombreCarta);
-            localStorage.setItem(CLAVE_DECK, JSON.stringify(deck));
-            renderizarDeckPerfil();
+            const deck = obtenerDeck();
+            const indice = deck.findIndex((carta) => carta.nombre === nombreCarta);
+            if (indice >= 0) {
+                deck.splice(indice, 1);
+                localStorage.setItem(CLAVE_DECK, JSON.stringify(deck));
+                renderizarDeckPerfil();
+            }
         };
+
+        function agruparCartasPorNombre(deck) {
+            const mapa = new Map();
+            deck.forEach((carta) => {
+                if (!mapa.has(carta.nombre)) {
+                    mapa.set(carta.nombre, { carta, copias: 1 });
+                } else {
+                    mapa.get(carta.nombre).copias += 1;
+                }
+            });
+            return Array.from(mapa.values());
+        }
 
         function renderizarDeckPerfil() {
             const deck = obtenerDeck();
-            contadorDeck.textContent = `${deck.length} ${deck.length === 1 ? 'carta' : 'cartas'}`;
+            contadorDeck.textContent = `${deck.length} / ${MAX_CARTAS_DECK} cartas`;
             listaDeck.innerHTML = '';
 
             if (deck.length === 0) {
                 listaDeck.innerHTML = `
                     <p class="deck-vacio">
-                        Tu deck está vacío. Ve a <a href="cartas.html">CARTAS</a> y presiona <strong>[+]</strong> para agregar cartas.
+                        Tu deck está vacío. Ve a <a href="cartas.html">CARTAS</a> y presiona <strong>[+]</strong> para agregar cartas (máx. ${MAX_CARTAS_DECK} cartas y ${MAX_COPIAS_CARTA} copias por carta).
                     </p>
                 `;
                 return;
             }
 
-            deck.forEach((carta) => {
+            const cartasAgrupadas = agruparCartasPorNombre(deck);
+
+            cartasAgrupadas.forEach(({ carta, copias }) => {
                 const item = document.createElement('div');
                 item.className = 'deck-carta-item';
                 item.innerHTML = `
                     <img src="${carta.imagen}" alt="${carta.nombre}" class="deck-carta-img">
                     <div class="deck-carta-info">
                         <div class="deck-carta-titulo">${carta.nombre}</div>
+                        <div><strong>Copias en deck:</strong> ${copias} / ${MAX_COPIAS_CARTA}</div>
                         <div><strong>Tipo:</strong> ${carta.tipo} | <strong>Nivel:</strong> ${carta.nivel}</div>
                         <div>${carta.detalles}</div>
                         <div><strong>ATK:</strong> ${carta.atk} <strong>DEF:</strong> ${carta.def}</div>
@@ -544,8 +566,8 @@
                     <button
                         type="button"
                         class="btn-quitar-deck"
-                        title="Quitar del deck"
-                        aria-label="Quitar ${carta.nombre} del deck"
+                        title="Quitar una copia del deck"
+                        aria-label="Quitar una copia de ${carta.nombre} del deck"
                         onclick="quitarCartaDelDeck('${carta.nombre.replace(/'/g, "\\'")}')"
                     >[-]</button>
                 `;
